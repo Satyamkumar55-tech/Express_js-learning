@@ -8,7 +8,6 @@ router.get("/profile", authMiddleware,getProfile);
 // POST /register
 router.post("/register", registerUser);
 // POST /Login
-router.post("/login", loginUser);
-
+router.post("/login", loginUser); 
 
 module.exports = router;
