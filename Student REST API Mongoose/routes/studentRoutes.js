@@ -4,6 +4,7 @@ const { getStudents, getStudentById, createStudent, updateStudent, deleteStudent
 
 const authMiddleware = require("../middleware/authMiddleware");
 
+const adminMiddleware = require("../middleware/adminMiddleware");
 
 const router = express.Router();
 
@@ -14,12 +15,12 @@ router.get("/" ,getStudents);
 router.get("/:id", getStudentById);
 
 // CREATE student
-router.post("/", authMiddleware, createStudent);
+router.post("/", authMiddleware,adminMiddleware, createStudent);
 
 // UPDATE student
-router.put("/:id",authMiddleware, updateStudent);
+router.put("/:id",authMiddleware,adminMiddleware, updateStudent);
 
 // DELETE student
-router.delete("/:id",authMiddleware, deleteStudent);
+router.delete("/:id",authMiddleware,adminMiddleware, deleteStudent);
 
 module.exports = router;
