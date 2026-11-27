@@ -5,7 +5,7 @@ const jwt = require("jsonwebtoken");
 // POST /auth/register
 const registerUser = async (req, res) => {
   try {
-    const { name, email, password } = req.body;
+    let { name, email, password } = req.body;
 
     // 1. Validate input — what if name/email/password is missing?
     if (!name || !email || !password) {
@@ -13,6 +13,39 @@ const registerUser = async (req, res) => {
         message: "Name, email,and password are required",
       });
     }
+
+    if(typeof name !== "string")
+      {
+        return res.status(400).json({ message: "Name must be a string" });
+  } // type check
+
+
+    if(name.trim() === ""){
+      return res.status(400).json({ message: "Name cannot be blank" });
+    }// blank ya sirf spaces
+
+    if(typeof password !== "string")
+      {
+        return res.status(400).json({ message: "password must be a string" });
+  } // type check
+
+
+    if(password.length < 8){
+      return res.status(400).json({ message: "Password must contain at least 8 characters" });
+    }// length check
+
+    if(typeof email !== "string")
+      {
+        return res.status(400).json({ message: "email must be a string" });
+  } // type check
+
+  email = email.trim();
+  email = email.toLowerCase();
+
+
+    if(!(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))){
+      return res.status(400).json({ message: "Invalid email format" });
+    }   // email ka basic shape
 
     // 2. Check existing email — User.findOne({ email })
     const existingUser = await User.findOne({ email });
@@ -22,10 +55,13 @@ const registerUser = async (req, res) => {
       });
     }
 
+
+
     // 3. Hash password — await bcrypt.hash(...)
     const hashedPassword = await bcrypt.hash(password, 8);
     // 4. Create + save user — new User({...}) then .save()
     //    OR User.create({...}) — look up the difference between these two
+    name = name.trim();
     const newUser = await User.create({
       name,
       email,
@@ -52,7 +88,7 @@ const registerUser = async (req, res) => {
 // POST /auth/login
 const loginUser = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    let { email, password } = req.body;
 
     // 1. Validate input — what if email/password is missing?
     if (!email || !password) {
@@ -61,13 +97,26 @@ const loginUser = async (req, res) => {
       });
     }
 
+    if(typeof email !== "string")
+      {
+        return res.status(400).json({ message: "email must be a string" });
+  } // type check
+
+    if(typeof password !== "string")
+      {
+        return res.status(400).json({ message: "password must be a string" });
+  } // type check
+
     // 2. Check existing email — User.findOne({ email })
+    email = email.trim();
+    email = email.toLowerCase();
     const existingUser = await User.findOne({ email });
     if (!existingUser) {
       return res.status(401).json({
-        message: "Autenthication failed!",
+        message: "Authentication Failed!",
       });
     }
+
     // 1. Use await and assign the boolean result to a variable
     const isPasswordValid = await bcrypt.compare(
       password,
@@ -90,7 +139,7 @@ const loginUser = async (req, res) => {
       });
     } else {
       // Handle the failure case for the client
-      res.status(401).json({ error: "Authentication Failed!" });
+      res.status(401).json({ message: "Authentication Failed!" });
     }
   } catch (error) {
     console.error(error);
