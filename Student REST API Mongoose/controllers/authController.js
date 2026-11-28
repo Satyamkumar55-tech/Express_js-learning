@@ -5,6 +5,12 @@ const jwt = require("jsonwebtoken");
 // POST /auth/register
 const registerUser = async (req, res) => {
   try {
+     if(req.body === undefined){
+        return res.status(400).json({
+            message: "Request body is required",
+        });
+    }
+
     let { name, email, password } = req.body;
 
     // 1. Validate input — what if name/email/password is missing?
@@ -88,6 +94,12 @@ const registerUser = async (req, res) => {
 // POST /auth/login
 const loginUser = async (req, res) => {
   try {
+     if(req.body === undefined){
+        return res.status(400).json({
+            message: "Request body is required",
+        });
+    }
+
     let { email, password } = req.body;
 
     // 1. Validate input — what if email/password is missing?
@@ -155,7 +167,7 @@ const getProfile = async (req, res) => {
     const currentUser = await User.findById(req.user.id);
     // 2. If no user came back -> 404, return
     if(!currentUser){
-      return res.status(404).json({error:"User not found!"})
+      return res.status(404).json({message :"User not found!"})
     }
 
     // 3. Send back { id, name, email } only
