@@ -5,6 +5,7 @@ const mongoose = require("mongoose");
 
 const studentRoutes = require("./routes/studentRoutes");
 const authRoutes = require("./routes/authRoutes");
+const errorMiddleware = require("./middleware/errorMiddleware");
 const app = express();
 
 app.use(express.json());
@@ -23,6 +24,8 @@ async function startServer() {
     app.use("/students", studentRoutes);
 
     app.use("/auth", authRoutes);
+
+    app.use(errorMiddleware);
 
     app.listen(3000, () => {
       console.log("Server running on port 3000");
