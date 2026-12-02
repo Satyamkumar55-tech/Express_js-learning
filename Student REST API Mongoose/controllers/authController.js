@@ -4,7 +4,6 @@ const jwt = require("jsonwebtoken");
 
 // POST /auth/register
 const registerUser = async (req, res) => {
-  try {
      if(req.body === undefined){
         return res.status(400).json({
             message: "Request body is required",
@@ -83,17 +82,10 @@ const registerUser = async (req, res) => {
         email: newUser.email,
       },
     });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({
-      message: "Registration failed",
-    });
-  }
 };
 
 // POST /auth/login
 const loginUser = async (req, res) => {
-  try {
      if(req.body === undefined){
         return res.status(400).json({
             message: "Request body is required",
@@ -153,16 +145,9 @@ const loginUser = async (req, res) => {
       // Handle the failure case for the client
       res.status(401).json({ message: "Authentication Failed!" });
     }
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({
-      message: "Login failed",
-    });
-  }
 };
 
 const getProfile = async (req, res) => {
-  try {
     // 1. Find the user by the id the middleware gave you
     const currentUser = await User.findById(req.user.id);
     // 2. If no user came back -> 404, return
@@ -179,10 +164,6 @@ const getProfile = async (req, res) => {
         email: currentUser.email,
       },
     });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: "Failed to fetch profile" });
-  }
 };
 
 module.exports = {
