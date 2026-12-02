@@ -18,7 +18,7 @@ function authMiddleware(req, res, next) {
     next();
   } catch (error) {
     // 401, don't call next
-    return res.status(401).json({ error: "token not verified" });
+    return res.status(401).json({ message: "token not verified" });
   }
 }
 
