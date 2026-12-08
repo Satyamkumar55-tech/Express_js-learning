@@ -2,9 +2,23 @@ const Student = require("../models/Student");
 
 // GET /students
 const getStudents = async (req, res) => {
-  const students = await Student.find();
+  // 1. Read page and limit from req.query, as numbers, with defaults
+  const page = Number(req.query.page) || 1;
+  const limit = Number(req.query.limit) || 10;
 
-  res.json(students);
+  // 2. Validate: whole numbers, page >= 1, limit >= 1, cap the limit
+  const students = await Student.find().sort({ _id: 1 }).skip((page -1)*limit).limit(limit);
+
+  // 3. Count the total number of students
+  const totalStudents = await Student.countDocuments();
+
+  // 4. Work out totalPages, and decide what to do if page is too high
+  const totalPages = Math.ceil(totalStudents / limit);
+
+  // 5. Fetch just this page: skip, limit, sort
+
+  // 6. Send { students, currentPage, totalPages, totalStudents }
+  res.json({ students: students, currentPage: page,totalPages: totalPages, totalStudents: totalStudents });
 };
 
 // GET /students/:id
