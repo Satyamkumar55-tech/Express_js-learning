@@ -25,16 +25,22 @@ const getStudents = async (req, res) => {
     });
   }
 
-  const students = await Student.find()
-    .sort({ _id: 1 })
-    .skip((page - 1) * limit)
-    .limit(limit);
-
   // 3. Count the total number of students
   const totalStudents = await Student.countDocuments();
 
   // 4. Work out totalPages, and decide what to do if page is too high
   const totalPages = Math.ceil(totalStudents / limit);
+
+  if (page>totalPages && totalPages>0 ) {
+  return res.status(400).json({
+    message: `Page ${page} does not exist. There are ${totalPages} pages.`,
+  });
+}
+
+  const students = await Student.find()
+    .sort({ _id: 1 })
+    .skip((page - 1) * limit)
+    .limit(limit);
 
   // 5. Send { students, currentPage, totalPages, totalStudents }
   res.json({
