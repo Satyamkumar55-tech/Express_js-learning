@@ -54,6 +54,34 @@ const getStudents = async (req, res) => {
     filter.course = courseFilter.trim();
   }
 
+  const ageFilter = req.query.age;
+  if (ageFilter !== undefined) {
+    if (typeof ageFilter !== "string") {
+      return res.status(400).json({
+        message: "must be a string",
+      });
+    }
+    if (ageFilter.trim() === "") {
+      return res.status(400).json({
+        message: "age cannot be blank",
+      });
+    }
+    const ageNumber = Number(ageFilter.trim());
+    if (!Number.isInteger(ageNumber)) {
+      return res.status(400).json({
+        message: "age must be a number",
+      });
+    }
+
+    if (!(0 <= ageNumber && ageNumber <= 100)) {
+      return res
+        .status(400)
+        .json({ message: "Age must be a whole number between 0 and 100" });
+    }
+
+    filter.age = ageNumber;
+  }
+
   const students = await Student.find(filter)
     .sort({ _id: 1 })
     .skip((page - 1) * limit)
