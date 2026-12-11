@@ -31,13 +31,30 @@ const getStudents = async (req, res) => {
   // 4. Work out totalPages, and decide what to do if page is too high
   const totalPages = Math.ceil(totalStudents / limit);
 
-  if (page>totalPages && totalPages>0 ) {
-  return res.status(400).json({
-    message: `Page ${page} does not exist. There are ${totalPages} pages.`,
-  });
-}
+  if (page > totalPages && totalPages > 0) {
+    return res.status(400).json({
+      message: `Page ${page} does not exist. There are ${totalPages} pages.`,
+    });
+  }
 
-  const students = await Student.find()
+  const courseFilter = req.query.course;
+
+  const filter = {};
+  if (courseFilter !== undefined) {
+    if (typeof courseFilter !== "string") {
+      return res.status(400).json({
+        message: "course must be a string!",
+      });
+    }
+
+    if (courseFilter.trim() === "") {
+      return res.status(400).json({ message: "course cannot be blank" });
+    }
+
+    filter.course = courseFilter.trim();
+  }
+
+  const students = await Student.find(filter)
     .sort({ _id: 1 })
     .skip((page - 1) * limit)
     .limit(limit);
