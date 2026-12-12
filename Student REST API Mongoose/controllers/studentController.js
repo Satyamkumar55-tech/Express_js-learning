@@ -25,18 +25,6 @@ const getStudents = async (req, res) => {
     });
   }
 
-  // 3. Count the total number of students
-  const totalStudents = await Student.countDocuments();
-
-  // 4. Work out totalPages, and decide what to do if page is too high
-  const totalPages = Math.ceil(totalStudents / limit);
-
-  if (page > totalPages && totalPages > 0) {
-    return res.status(400).json({
-      message: `Page ${page} does not exist. There are ${totalPages} pages.`,
-    });
-  }
-
   const courseFilter = req.query.course;
 
   const filter = {};
@@ -86,11 +74,23 @@ const getStudents = async (req, res) => {
 
   for (const key of Object.keys(req.query)) {
     // yahan key ek-ek karke aati hai: pehle "page", phir "couse"
-    if(!allowed.includes(key)){
+    if (!allowed.includes(key)) {
       return res.status(400).json({
-        message : `${key} is not a valid filter, use ${allowed.join(", ")}`,
+        message: `${key} is not a valid filter, use ${allowed.join(", ")}`,
       });
     }
+  }
+
+  // 3. Count the total number of students
+  const totalStudents = await Student.countDocuments(filter);
+
+  // 4. Work out totalPages, and decide what to do if page is too high
+  const totalPages = Math.ceil(totalStudents / limit);
+
+  if (page > totalPages && totalPages > 0) {
+    return res.status(400).json({
+      message: `Page ${page} does not exist. There are ${totalPages} pages.`,
+    });
   }
 
   const students = await Student.find(filter)
