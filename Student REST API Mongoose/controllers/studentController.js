@@ -82,6 +82,17 @@ const getStudents = async (req, res) => {
     filter.age = ageNumber;
   }
 
+  const allowed = ["page", "limit", "course", "age"];
+
+  for (const key of Object.keys(req.query)) {
+    // yahan key ek-ek karke aati hai: pehle "page", phir "couse"
+    if(!allowed.includes(key)){
+      return res.status(400).json({
+        message : `${key} is not a valid filter, use ${allowed.join(", ")}`,
+      });
+    }
+  }
+
   const students = await Student.find(filter)
     .sort({ _id: 1 })
     .skip((page - 1) * limit)
