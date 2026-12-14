@@ -119,7 +119,7 @@ const getStudents = async (req, res) => {
         message: `${sortField} must be from ${allowedSortFields.join(", ")}`,
       });
     }
-    sortObject = { [sortField]: direction };
+    sortObject = { [sortField]: direction, _id: 1 };
   }
 
   for (const key of Object.keys(req.query)) {
