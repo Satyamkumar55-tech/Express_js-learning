@@ -70,7 +70,32 @@ const getStudents = async (req, res) => {
     filter.age = ageNumber;
   }
 
-  const allowed = ["page", "limit", "course", "age"];
+  const allowed = ["page", "limit", "course", "age", "sortBy"];
+
+  const allowedSortFields = ["name", "age", "course", "marks"];
+
+  const sortBy = req.query.sortBy;
+  let sortObject = { _id: 1 }; // default
+  if (sortBy !== undefined) {
+    // yahan validate karo (allowedSortFields se), phir:
+    if(typeof sortBy !== "string"){
+      return res.status(400).json({
+        message : "sortBy must be a string",
+      });
+    }
+    const sortField = sortBy.trim();
+    if(sortField === ""){
+      return res.status(400).json({
+        message : "sortField cannot be blank",
+      });
+    }
+    if(!allowedSortFields.includes(sortField)){
+      return res.status(400).json({
+        message : `${sortField} must be from ${allowedSortFields.join(", ")}`,
+      });
+    }
+    sortObject = { [sortField]: 1 };
+  }
 
   for (const key of Object.keys(req.query)) {
     // yahan key ek-ek karke aati hai: pehle "page", phir "couse"
@@ -94,7 +119,7 @@ const getStudents = async (req, res) => {
   }
 
   const students = await Student.find(filter)
-    .sort({ _id: 1 })
+    .sort(sortObject)
     .skip((page - 1) * limit)
     .limit(limit);
 
