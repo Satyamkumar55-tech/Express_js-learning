@@ -70,31 +70,56 @@ const getStudents = async (req, res) => {
     filter.age = ageNumber;
   }
 
-  const allowed = ["page", "limit", "course", "age", "sortBy"];
+  const allowed = ["page", "limit", "course", "age", "sortBy", "order"];
 
   const allowedSortFields = ["name", "age", "course", "marks"];
 
+  const order = req.query.order;
+  let direction = 1;
+  if (order !== undefined) {
+    if (typeof order !== "string") {
+      return res.status(400).json({
+        message: "order must be a string",
+      });
+    }
+    if (order === "") {
+      return res.status(400).json({
+        message: "order cannot be blank",
+      });
+    }
+    if (order != "asc" && order != "desc") {
+      return res.status(400).json({
+        message: "order must be asc or desc",
+      });
+    }
+  }
   const sortBy = req.query.sortBy;
+  if ((order == "asc" || order == "desc") && sortBy === undefined) {
+    return res.status(400).json({
+      message: "sortBy must be provided",
+    });
+  }
+  direction = order === "desc" ? -1 : 1;
   let sortObject = { _id: 1 }; // default
   if (sortBy !== undefined) {
     // yahan validate karo (allowedSortFields se), phir:
-    if(typeof sortBy !== "string"){
+    if (typeof sortBy !== "string") {
       return res.status(400).json({
-        message : "sortBy must be a string",
+        message: "sortBy must be a string",
       });
     }
     const sortField = sortBy.trim();
-    if(sortField === ""){
+    if (sortField === "") {
       return res.status(400).json({
-        message : "sortField cannot be blank",
+        message: "sortBy cannot be blank",
       });
     }
-    if(!allowedSortFields.includes(sortField)){
+    if (!allowedSortFields.includes(sortField)) {
       return res.status(400).json({
-        message : `${sortField} must be from ${allowedSortFields.join(", ")}`,
+        message: `${sortField} must be from ${allowedSortFields.join(", ")}`,
       });
     }
-    sortObject = { [sortField]: 1 };
+    sortObject = { [sortField]: direction };
   }
 
   for (const key of Object.keys(req.query)) {
