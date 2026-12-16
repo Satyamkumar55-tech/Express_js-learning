@@ -6,6 +6,8 @@ const authMiddleware = require("../middleware/authMiddleware");
 
 const adminMiddleware = require("../middleware/adminMiddleware");
 
+const uploadMiddleware = require("../middleware/uploadMiddleware");
+
 const router = express.Router();
 
 // GET /students
@@ -22,5 +24,9 @@ router.put("/:id",authMiddleware,adminMiddleware, updateStudent);
 
 // DELETE student
 router.delete("/:id",authMiddleware,adminMiddleware, deleteStudent);
+
+router.post("/:id/upload", uploadMiddleware.single("profileImage"), (req, res) => {
+  res.json({ message: "uploaded", file:req.file });
+});
 
 module.exports = router;
