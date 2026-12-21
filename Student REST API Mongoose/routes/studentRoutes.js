@@ -19,6 +19,13 @@ router.get("/:id", getStudentById);
 // CREATE student
 router.post("/", authMiddleware,adminMiddleware, createStudent);
 
+router.post("/:id/upload", uploadMiddleware.single("profileImage"), (req, res) => {
+  if (req.file === undefined) {
+    return res.status(400).json({ message: "Attach a file!" });
+  }
+  res.json({ message: "uploaded", file: req.file });
+});
+
 // UPDATE student
 router.put("/:id",authMiddleware,adminMiddleware, updateStudent);
 
