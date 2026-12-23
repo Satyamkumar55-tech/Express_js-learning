@@ -32,8 +32,4 @@ router.put("/:id",authMiddleware,adminMiddleware, updateStudent);
 // DELETE student
 router.delete("/:id",authMiddleware,adminMiddleware, deleteStudent);
 
-router.post("/:id/upload", uploadMiddleware.single("profileImage"), (req, res) => {
-  res.json({ message: "uploaded", file:req.file });
-});
-
 module.exports = router;
