@@ -16,6 +16,8 @@ const studentSchema = new mongoose.Schema({
         required: true
     },
 
+    profileImage: { type: String },
+
     marks: {
         type: Number,
         required: true
