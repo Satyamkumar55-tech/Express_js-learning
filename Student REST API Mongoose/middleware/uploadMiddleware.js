@@ -14,9 +14,9 @@ const storage = multer.diskStorage({
     cb(null, "uploads/");
   },
   filename: function (req, file, cb) {
-    // yahan batao file ka naam kya hoga: cb(null, "naam.jpg")
-    cb(null, `${req.params.id}${extensions[file.mimetype]}`);
-  },
+  const unique = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
+  cb(null, `tmp-${unique}${extensions[file.mimetype]}`);
+},
 });
 
 const upload = multer({
